@@ -14,7 +14,7 @@ High-quality WAV to MP3 converter. Pure Go, no CGO. LAME 3.100 transpiled to Go.
 - **VBR and CBR** — supports both variable and constant bitrate encoding.
 - **ID3v2 Tags** — set title, artist, album, year, and other metadata.
 - **Cover Art** — embed JPEG cover art into MP3 files.
-- **Library Mode** — import as a Go package for programmatic use.
+- **Library Mode** — import the standalone `lame` encoder package for programmatic use.
 - **CLI Tool** — command-line utility for quick conversions.
 
 ## Install
@@ -35,16 +35,28 @@ Supports 8/16/24/32-bit PCM, Mono and Stereo.
 
 ## Library Usage
 
+The `lame` package is a standalone pure-Go MP3 encoder that you can use in any Go project:
+
+```bash
+go get github.com/svk/wav2mp3/lame
+```
+
 ```go
-import "github.com/svk/wav2mp3"
+import "github.com/svk/wav2mp3/lame"
 
-err := wav2mp3.Convert("input.wav", "output.mp3", wav2mp3.Options{
-    Bitrate: 192,
-        Title:   "My Song",
-            Artist:  "Artist",
-            })
-            ```
+f, _ := os.Create("output.mp3")
+enc := lame.NewEncoder(f)
+defer enc.Close()
 
-            ## License
+enc.SetInSamplerate(44100)
+enc.SetNumChannels(2)
+enc.SetVBR(lame.VBRDefault)
+enc.SetVBRQuality(2)
 
-            MIT
+enc.Write(pcmBytes) // int16 little-endian interleaved
+enc.Flush()
+```
+
+## License
+
+MIT
